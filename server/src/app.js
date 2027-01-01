@@ -10,37 +10,46 @@ import userRoutes from "./routes/userRoutes.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
 
+import analyticsRoutes from "./routes/analyticsRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
+
 const app = express();
 
 app.use(cors());
 
-// Parse incoming JSON requests
 app.use(express.json());
-
-// Parse URL-encoded requests
 app.use(express.urlencoded({ extended: true }));
 
 // Health check
 app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Welcome to OpsLens API",
-  });
+    res.status(200).json({
+        success: true,
+        message: "Welcome to OpsLens API",
+    });
 });
 
-// Authentication routes
+// Authentication
 app.use("/api/auth", authRoutes);
 
-// Organization routes
+// Organization
 app.use("/api/organizations", organizationRoutes);
 
-// User routes
+// Users
 app.use("/api/users", userRoutes);
+
+// Tickets
 app.use("/api/tickets", ticketRoutes);
+
+// Comments
 app.use("/api/comments", commentRoutes);
+
+// Notifications
 app.use("/api/notifications", notificationRoutes);
-// Error handler must be last
+
+// Analytics
+app.use("/api/analytics", analyticsRoutes);
+
+// Error middleware must be last
 app.use(errorMiddleware);
 
 export default app;
