@@ -15,7 +15,10 @@ const addComment = async (ticketId, user, content) => {
 
   // Employees can comment only on tickets assigned to them
   if (user.role === "EMPLOYEE") {
-    where.assignedToId = user.userId;
+    where.OR = [
+      { assignedToId: user.userId },
+      { createdById: user.userId },
+    ];
   }
 
   const ticket = await prisma.ticket.findFirst({
@@ -58,7 +61,10 @@ const getComments = async (ticketId, user) => {
   }
 
   if (user.role === "EMPLOYEE") {
-    where.assignedToId = user.userId;
+    where.OR = [
+      { assignedToId: user.userId },
+      { createdById: user.userId },
+    ];
   }
 
   const ticket = await prisma.ticket.findFirst({
