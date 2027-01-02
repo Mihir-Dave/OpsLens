@@ -5,7 +5,7 @@ import generateToken from "../utils/generateToken.js";
 
 // Register a new customer
 const registerUser = async (userData) => {
-  const { name, email, password, organizationId } = userData;
+  const { name, email, password } = userData;
 
   // Check if email already exists
   const existingUser = await prisma.user.findUnique({
@@ -13,31 +13,22 @@ const registerUser = async (userData) => {
   });
 
   if (existingUser) {
-    throw new Error("Email is already registered");
-  }
-
-  // Verify organization if an ID is provided
-  if (organizationId) {
-    const organization = await prisma.organization.findUnique({
-      where: { id: organizationId },
-    });
-
-    if (!organization) {
-      throw new Error("Organization not found");
-    }
+    const error = new Error("Email is already registered");
+    error.statusCode = 409;
+    throw error;
   }
 
   // Hash password
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  // Create customer account
+  // Create customer without organization membership
   const user = await prisma.user.create({
     data: {
       name,
       email,
       password: hashedPassword,
       role: "CUSTOMER",
-      organizationId: organizationId || null,
+      organizationId: null,
     },
   });
 
@@ -64,27 +55,28 @@ const loginUser = async (email, password) => {
   });
 
   if (!user) {
-    throw new Error("Invalid email or password");
+    const error = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
   }
 
-  // Verify password
   const isPasswordValid = await bcrypt.compare(
     password,
     user.password
   );
 
   if (!isPasswordValid) {
-    throw new Error("Invalid email or password");
+    const error = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
   }
 
-  // Generate JWT
   const token = generateToken(
     user.id,
     user.organizationId,
     user.role
   );
 
-  // Remove password from response
   const { password: _, ...safeUser } = user;
 
   return {
